@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: yao-fitness
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: yao-fitness-data
+      mountPath: /var/data
+      sizeGB: 1

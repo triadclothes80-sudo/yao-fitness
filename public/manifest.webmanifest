@@ -1,0 +1,9 @@
+{
+  "name": "YAO FITNESS",
+  "short_name": "YAO",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#070807",
+  "theme_color": "#090b09",
+  "description": "Targeted exercise recommendations, workout tracking and physique programs."
+}
