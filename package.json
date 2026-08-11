@@ -1,8 +1,11 @@
 {
-  "name":"yao-fitness",
-  "version":"1.2.0",
-  "private":true,
-  "type":"module",
-  "scripts":{"start":"node server.js","dev":"node --watch server.js"},
-  "dependencies":{}
+  "name": "yao-fitness",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
 }

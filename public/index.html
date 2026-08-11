@@ -1,14 +1,77 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAO FITNESS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#090b09"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body>
-<div id="loader"><strong>YAO</strong><span></span><small>TRAIN HARD · TRACK EVERYTHING</small></div>
-<main><header><div class="eyebrow">TRAIN HARD · TRACK EVERYTHING</div><h1>YAO FITNESS</h1><p>Your program. Your progress. Your next PR.</p><div class="streak">🔥 Current streak: <b id="badgeStreak">0 days</b></div></header>
-<nav><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="workout">Workout</button><button data-tab="exercises">Exercises</button><button data-tab="track">Track Progress</button><button data-tab="streaks">Streaks</button></nav>
-<section id="dashboard" class="page active"><div class="quote"><b id="dailyQuote">You don't need motivation. You need consistency.</b><small>Today's reminder</small></div><div class="stats"><article><small>WORKOUTS</small><strong id="statWorkouts">0</strong></article><article><small>EXERCISES</small><strong id="statExercises">0</strong></article><article><small>STREAK</small><strong id="statStreak">0</strong></article><article><small>PERSONAL RECORDS</small><strong id="statPR">0</strong></article></div><div class="card"><div class="head"><div><h2>Today's Workout</h2><small>Your selected workout for today.</small></div><em id="todayDay">MONDAY</em></div><div id="todayWorkout"></div></div><div class="card quick"><div><h2>Quick Start</h2><small>Jump directly into today's training.</small></div><button class="primary" data-go="workout">Start Workout →</button></div></section>
-<section id="workout" class="page"><div class="card"><h2>Build Your Workout</h2><small>Choose a target muscle or use the beginner program.</small><div class="modes"><button class="active" data-mode="custom">My Workout</button><button data-mode="builtin">Beginner Program</button></div><div id="custom"><div class="card inner program-zone"><div class="head"><div><h3>Physique Programs</h3><small>Templates inspired by popular bodybuilding styles. They are not verified personal routines or nutrition prescriptions.</small></div></div><div id="programs" class="program-list"></div></div><div id="days" class="days"></div><div class="card inner"><h3>Target Muscle</h3><small>Recommended exercises only show exercises that hit your selected muscles.</small><div id="muscles" class="muscles"></div><button class="primary" id="find">Find Recommended Exercises</button></div><div id="recommend"></div><div class="card inner"><div class="head"><div><h3><span id="dayName">Monday</span> Workout</h3><small>Exercises added to this day.</small></div><em id="count">0 EXERCISES</em></div><div id="myWorkout"></div></div></div><div id="builtin" class="hidden"><div class="quote"><b>Start simple. Master the basics.</b><small>Built for beginners.</small></div><div id="builtinDays"></div></div></div></section>
-<section id="exercises" class="page"><div class="card"><h2>Exercise Library</h2><small>Primary muscle, secondary muscles, difficulty, form tips and video guidance.</small><div class="filters"><select id="filter"><option value="all">All Muscles</option></select><select id="level"><option value="all">All Levels</option><option>beginner</option><option>intermediate</option><option>advanced</option></select><input id="search" placeholder="Search exercise..."></div></div><div id="library" class="grid"></div></section>
-<section id="track" class="page"><div class="card"><h2>Log A Lift</h2><small>Record weight and reps. New PRs are detected automatically.</small><div class="form"><select id="logExercise"></select><input id="weight" type="number" min="0" step="0.5" placeholder="Weight kg"><input id="reps" type="number" min="1" placeholder="Reps"></div><button class="primary" id="saveLift">Save Lift</button></div><div class="card"><h2>History</h2><div id="history"></div></div></section>
-<section id="streaks" class="page"><div class="card center"><h2>Training Streak</h2><small>Stay consistent and keep the streak alive.</small><strong class="big" id="streakNum">0</strong><div id="week" class="week"></div><button class="primary" id="mark">Mark Today As Trained</button></div><div class="card"><h2>Weekly Training Goal</h2><small>How many days do you want to train?</small><div id="goal" class="days"></div></div></section></main>
-<div id="timer" class="timer"><small>REST TIMER</small><strong id="timerValue">01:30</strong><div><button data-timer="60">60s</button><button class="selected" data-timer="90">90s</button><button data-timer="120">120s</button><button id="stop">Stop</button></div></div>
-<div id="exerciseModal" class="modal hidden"><div class="modal-panel"><button class="modal-x" id="closeExercise">×</button><div id="exerciseModalBody"></div></div></div>
-<div id="celebrate" class="modal hidden"><div class="modal-panel celebration"><div class="confetti">✦ ✦ ✦</div><b class="celebrate-icon">✓</b><h2 id="celebrateTitle">SET COMPLETE!</h2><p id="celebrateMsg"></p><button class="primary" id="closeCelebrate">KEEP GOING</button></div></div>
-<div id="toast"></div>
-<div id="pr" class="modal hidden"><div><b>🏆</b><h2>NEW PR!</h2><p id="prText"></p><button class="primary" id="close">LET'S GO</button></div></div><script src="app.js"></script><script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b09">
+  <meta name="description" content="YAO FITNESS — workouts, programs, progress tracking and goal-based plans.">
+  <title>YAO FITNESS</title>
+  <link rel="icon" href="/assets/yao-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="loader"><img src="/assets/yao-mark.svg" alt="YAO Fitness logo"><strong>YAO</strong><span></span><small>TRAIN HARD · TRACK EVERYTHING</small></div>
+  <main>
+    <header>
+      <div class="brand-row"><img src="/assets/yao-mark.svg" alt="YAO Fitness mark" class="brand-mark"><div class="eyebrow">TRAIN HARD · TRACK EVERYTHING</div></div>
+      <h1>YAO FITNESS</h1>
+      <p>Your program. Your progress. Your next PR.</p>
+      <div class="account-bar">
+        <div class="account-copy"><strong id="accountName">Guest</strong><small id="accountSub">Create an account to sync your progress across devices.</small></div>
+        <div class="account-actions"><button type="button" id="loginBtn">Log In</button><button type="button" id="registerBtn" class="primary">Register</button><button type="button" id="logoutBtn" class="hidden">Log Out</button></div>
+      </div>
+      <div class="streak">Current streak: <b id="badgeStreak">0 days</b></div>
+    </header>
+
+    <nav aria-label="Main navigation">
+      <button type="button" class="active" data-tab="dashboard">Dashboard</button>
+      <button type="button" data-tab="workout">Workout</button>
+      <button type="button" data-tab="exercises">Exercises</button>
+      <button type="button" data-tab="track">Track Progress</button>
+      <button type="button" data-tab="streaks">Streaks</button>
+    </nav>
+
+    <section id="dashboard" class="page active">
+      <div class="quote"><b id="dailyQuote">You don't need motivation. You need consistency.</b><small>Today's reminder</small></div>
+      <div class="stats">
+        <article><small>WORKOUTS</small><strong id="statWorkouts">0</strong></article><article><small>EXERCISES</small><strong id="statExercises">0</strong></article><article><small>STREAK</small><strong id="statStreak">0</strong></article><article><small>PERSONAL RECORDS</small><strong id="statPR">0</strong></article>
+      </div>
+      <div class="card"><div class="head"><div><h2>Today's Workout</h2><small>Your selected workout for today.</small></div><em id="todayDay">MONDAY</em></div><div id="todayWorkout"></div></div>
+      <div class="card quick"><div><h2>Quick Start</h2><small>Jump directly into today's training.</small></div><button type="button" class="primary" data-go="workout">Start Workout →</button></div>
+    </section>
+
+    <section id="workout" class="page">
+      <div class="card">
+        <h2>Build Your Workout</h2><small>Choose a goal, program, or target muscle.</small>
+        <div class="card inner goal-survey"><div class="head"><div><h3>What is your main goal?</h3><small>Choose a goal and YAO FITNESS will load a matching built-in program and diet guide.</small></div><em>QUICK SURVEY</em></div><div id="goalSurvey"></div></div>
+        <div class="modes"><button type="button" class="active" data-mode="custom">Programs & My Workout</button><button type="button" data-mode="builtin">Beginner Program</button></div>
+        <div id="custom">
+          <div class="card inner program-zone"><div class="head"><div><h3>More Programs</h3><small>Choose the split that fits your schedule and goal.</small></div></div><div id="programs" class="program-list"></div></div>
+          <div id="days" class="days"></div>
+          <div class="card inner"><h3>Target Muscle</h3><small>Recommendations are based on the selected muscle's primary target.</small><div id="muscles" class="muscles"></div><button type="button" class="primary" id="find">Find Recommended Exercises</button></div>
+          <div id="recommend"></div>
+          <div class="card inner"><div class="head"><div><h3><span id="dayName">Monday</span> Workout</h3><small>Exercises added to this day.</small></div><em id="count">0 EXERCISES</em></div><div id="myWorkout"></div></div>
+        </div>
+        <div id="builtin" class="hidden"><div class="quote"><b>Start simple. Master the basics.</b><small>Built for beginners.</small></div><div id="builtinDays"></div></div>
+      </div>
+    </section>
+
+    <section id="exercises" class="page"><div class="card"><h2>Exercise Library</h2><small>Browse exercises by target, difficulty, form tips and alternatives.</small><div class="filters"><select id="filter" aria-label="Filter by muscle"><option value="all">All Muscles</option></select><select id="level" aria-label="Filter by level"><option value="all">All Levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select><input id="search" type="search" placeholder="Search exercise..." autocomplete="off"></div></div><div id="library" class="grid"></div></section>
+
+    <section id="track" class="page"><div class="card"><h2>Log a Lift</h2><small>Record weight and reps. New personal records are detected automatically.</small><form id="liftForm" class="form"><select id="logExercise" aria-label="Exercise"></select><input id="weight" type="number" min="0.5" step="0.5" placeholder="Weight (kg)" inputmode="decimal" required><input id="reps" type="number" min="1" step="1" placeholder="Reps" inputmode="numeric" required><button type="submit" class="primary form-submit">Save Lift</button></form></div><div class="card"><h2>History</h2><div id="history"></div></div></section>
+
+    <section id="streaks" class="page"><div class="card center"><h2>Training Streak</h2><small>Stay consistent and keep the streak alive.</small><strong class="big" id="streakNum">0</strong><div id="week" class="week"></div><button type="button" class="primary" id="mark">Mark Today as Trained</button></div><div class="card"><h2>Weekly Training Goal</h2><small>How many days do you want to train?</small><div id="goal" class="days"></div></div></section>
+  </main>
+
+  <div id="timer" class="timer"><small>REST TIMER</small><strong id="timerValue">01:30</strong><div><button type="button" data-timer="60">60s</button><button type="button" class="selected" data-timer="90">90s</button><button type="button" data-timer="120">120s</button><button type="button" id="stop">Stop</button></div></div>
+
+  <div id="authModal" class="modal hidden"><div class="modal-panel auth-panel"><button type="button" class="modal-x" id="closeAuth" aria-label="Close">×</button><img src="/assets/yao-mark.svg" class="modal-logo" alt="YAO Fitness"><h2 id="authTitle">Welcome back</h2><div class="auth-tabs"><button type="button" data-auth-mode="login" class="active">Log In</button><button type="button" data-auth-mode="register">Register</button></div><form id="authForm"><div id="registerFields" class="hidden"><label>Name<input id="authName" type="text" autocomplete="name" placeholder="Your name"></label></div><label>Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label><p id="authError" class="form-error" role="alert"></p><button type="submit" class="primary full" id="authSubmit">Log In</button></form><small class="auth-note">Your password is stored as a secure hash. Your workouts are saved in the YAO FITNESS database.</small></div></div>
+  <div id="exerciseModal" class="modal hidden"><div class="modal-panel"><button type="button" class="modal-x" id="closeExercise" aria-label="Close">×</button><div id="exerciseModalBody"></div></div></div>
+  <div id="celebrate" class="modal hidden"><div class="modal-panel celebration"><b class="celebrate-icon">✓</b><h2 id="celebrateTitle">SET COMPLETE!</h2><p id="celebrateMsg"></p><button type="button" class="primary" id="closeCelebrate">KEEP GOING</button></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="pr" class="modal hidden"><div class="modal-panel"><b>🏆</b><h2>NEW PR!</h2><p id="prText"></p><button type="button" class="primary" id="close">LET'S GO</button></div></div>
+  <script src="/app.js" defer></script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(console.warn));}</script>
+</body>
+</html>

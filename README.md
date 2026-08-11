@@ -1,36 +1,13 @@
-# YAO FITNESS — ONLINE DEPLOYMENT READY
+# YAO FITNESS 2.0
 
-YAO FITNESS is now configured for public hosting with Node.js.
+A responsive fitness dashboard with goal-based programs, exercise recommendations, progress tracking, and a real SQLite database.
 
-## Recommended: Render
+## Requirements
 
-1. Upload this folder to a GitHub repository.
-2. In Render, create a **New Web Service** and connect the repository.
-3. Render can use the included `render.yaml` Blueprint, or use these settings manually:
-   - Runtime: Node
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-   - Health Check Path: `/api/health`
-4. The included Render configuration mounts a persistent disk at `/var/data`, so workout data survives normal redeploys/restarts.
-5. Open the HTTPS URL Render gives you.
+- Node.js 22.5.0 or newer
+- npm
 
-## Docker
-
-Build:
-
-```bash
-docker build -t yao-fitness .
-```
-
-Run with persistent data:
-
-```bash
-docker run -p 3000:3000 -v yao-fitness-data:/data yao-fitness
-```
-
-Then open `http://localhost:3000`.
-
-## Local development
+## Run locally
 
 ```bash
 npm start
@@ -38,19 +15,48 @@ npm start
 
 Open `http://localhost:3000`.
 
-## Important data behavior
+For development:
 
-The app now gives each browser a stable local user ID and sends it to the backend. This prevents different browsers from overwriting one another's workout state. This is **not an authentication system**: clearing browser storage creates a new user ID.
+```bash
+npm run dev
+```
 
-For a production app with accounts, password login, cloud sync across devices, and stronger security, replace this lightweight per-browser identity system with real authentication and a database.
+## Database
 
-## API
+The server automatically creates `data/yao-fitness.sqlite` and these tables:
 
-- `GET /api/health` — deployment health check
-- `GET /api/state` — current browser's state
-- `PUT /api/state` — save current browser's state
-- `POST /api/reset` — reset current browser's state
+- `users` — registered accounts
+- `sessions` — secure login sessions
+- `user_state` — saved workout plans, progress, goals, PRs and diet/program selection
 
-## PWA / iOS / Android
+The database path can be changed with `DATA_DIR`.
 
-The included manifest and service worker remain enabled. On HTTPS hosting, supported browsers can install YAO FITNESS as a PWA. API requests are deliberately excluded from the service-worker cache so workout data stays fresh.
+## Authentication
+
+- Register with name, email and an 8+ character password.
+- Log in and out from the account bar.
+- Passwords are stored as scrypt hashes, not plain text.
+- Logged-in workout data is saved to the database and can be loaded on another device after logging in.
+- Guest users can still use the app; their data is stored against a browser guest ID.
+
+## Main fixes in 2.0
+
+- Fixed Biceps recommendations so Lat Pulldown is not shown as a direct biceps recommendation.
+- Built-in Beginner Program can be loaded into the dashboard.
+- Added multiple workout splits/programs.
+- Added goal survey for weight loss, muscle building and general fitness.
+- Goal selection loads a matching program and diet guide.
+- Fixed form submission for lift logging.
+- Added real Login/Register/Logout flows.
+- Added local SVG branding so image assets do not depend on external image hosts.
+- Fixed service-worker caching so old JavaScript does not remain stuck in the browser.
+- Improved mobile layout and touch targets.
+- Removed broken fallback routing for missing static assets; missing files now return a real 404.
+- Added escaping for user-generated/dynamic text to reduce markup errors.
+- Added clearer error messages and database fallback behavior.
+
+## Deployment on Render
+
+The included `render.yaml` uses a persistent disk at `/var/data` so the SQLite database survives normal restarts/redeploys.
+
+Use Node 22.5+ on the hosting provider.

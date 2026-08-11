@@ -1,18 +1,12 @@
 @echo off
 cd /d "%~dp0"
-if not exist node_modules (
-  echo Installing dependencies...
-  call npm.cmd install
-  if errorlevel 1 (
-    echo.
-    echo npm install failed. Run this file from Command Prompt, not PowerShell.
-    pause
-    exit /b 1
-  )
+where node >nul 2>nul
+if errorlevel 1 (
+  echo Node.js is not installed or is not in PATH.
+  echo Install Node.js 22.5 or newer, then run this file again.
+  pause
+  exit /b 1
 )
-echo.
 echo Starting YAO FITNESS...
-echo Open http://localhost:3000 in your browser.
-echo Close this window to stop the server.
-call npm.cmd start
+node server.js
 pause

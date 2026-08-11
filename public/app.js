@@ -120,50 +120,157 @@ const PROGRAMS=[
   ['Wed','Full Body',['Leg Press','Seated Cable Row','Incline Dumbbell Press','Hammer Curl','Rope Triceps Pushdown']],
   ['Fri','Full Body',['Reverse Lunge','Chest-Supported Row','Push-Up','Romanian Deadlift','Pallof Press']]
  ]}
+ ,
+ {name:'Push / Pull / Legs',tag:'6-day classic split',description:'A clear push, pull and legs rotation for people who want more weekly training frequency.',days:[
+  ['Mon','Push',['Barbell Bench Press','Incline Dumbbell Press','Dumbbell Lateral Raise','Overhead Press','Rope Triceps Pushdown']],
+  ['Tue','Pull',['Pull-Up','Chest-Supported Row','Lat Pulldown','Barbell Curl','Hammer Curl']],
+  ['Wed','Legs',['Back Squat','Romanian Deadlift','Leg Press','Lying Leg Curl','Standing Calf Raise']],
+  ['Thu','Push',['Dumbbell Bench Press','Cable Fly','Cable Lateral Raise','Seated Dumbbell Press','Overhead Cable Triceps Extension']],
+  ['Fri','Pull',['One-Arm Dumbbell Row','Seated Cable Row','Straight-Arm Pulldown','Incline Dumbbell Curl','Preacher Curl']],
+  ['Sat','Legs',['Goblet Squat','Reverse Lunge','Leg Extension','Glute Bridge','Seated Calf Raise']],
+  ['Sun','Rest',[]]
+ ]},
+ {name:'Upper / Lower 4-Day',tag:'Efficient strength + muscle',description:'Four focused sessions with recovery days between training blocks.',days:[
+  ['Mon','Upper',['Barbell Bench Press','Chest-Supported Row','Overhead Press','Lat Pulldown','Barbell Curl','Rope Triceps Pushdown']],
+  ['Tue','Lower',['Back Squat','Romanian Deadlift','Leg Press','Lying Leg Curl','Standing Calf Raise']],
+  ['Wed','Rest',[]],
+  ['Thu','Upper',['Incline Dumbbell Press','Seated Cable Row','Dumbbell Lateral Raise','Pull-Up','Hammer Curl','Overhead Cable Triceps Extension']],
+  ['Fri','Lower',['Leg Extension','Glute Bridge','Reverse Lunge','Leg Curl','Seated Calf Raise']],
+  ['Sat','Optional cardio / mobility',[]],
+  ['Sun','Rest',[]]
+ ]},
+ {name:'Bro Split 5-Day',tag:'One main focus per day',description:'A simple bodybuilding-style split for users who enjoy dedicated muscle-group days.',days:[
+  ['Mon','Chest',['Barbell Bench Press','Incline Dumbbell Press','Cable Fly','Dumbbell Bench Press']],
+  ['Tue','Back',['Pull-Up','Lat Pulldown','Barbell Row','Seated Cable Row','Straight-Arm Pulldown']],
+  ['Wed','Shoulders',['Overhead Press','Dumbbell Lateral Raise','Cable Lateral Raise','Face Pull']],
+  ['Thu','Arms',['Barbell Curl','Incline Dumbbell Curl','Hammer Curl','Rope Triceps Pushdown','Overhead Cable Triceps Extension']],
+  ['Fri','Legs',['Back Squat','Romanian Deadlift','Leg Press','Leg Extension','Lying Leg Curl','Standing Calf Raise']],
+  ['Sat','Rest / recovery',[]],
+  ['Sun','Rest',[]]
+ ]},
+ {name:'Home Bodyweight 4-Day',tag:'Minimal equipment',description:'A flexible home-friendly plan using bodyweight movements and simple substitutions.',days:[
+  ['Mon','Upper',['Push-Up','Assisted Pull-Up','Pike Push-Up','Hammer Curl']],
+  ['Tue','Lower',['Goblet Squat','Reverse Lunge','Glute Bridge','Standing Calf Raise']],
+  ['Wed','Rest',[]],
+  ['Thu','Upper',['Incline Push-Up','Assisted Pull-Up','Push-Up','Side Plank']],
+  ['Fri','Lower',['Walking Lunge','Goblet Squat','Glute Bridge','Pallof Press']],
+  ['Sat','Optional cardio / mobility',[]],
+  ['Sun','Rest',[]]
+ ]},
+ {name:'Athletic Full Body 4-Day',tag:'Strength + movement',description:'Full-body sessions emphasizing strength, unilateral work and core control.',days:[
+  ['Mon','Full Body',['Goblet Squat','Dumbbell Bench Press','One-Arm Dumbbell Row','Reverse Lunge','Pallof Press']],
+  ['Tue','Full Body',['Romanian Deadlift','Push-Up','Lat Pulldown','Walking Lunge','Side Plank']],
+  ['Thu','Full Body',['Leg Press','Incline Dumbbell Press','Chest-Supported Row','Glute Bridge','Cable Crunch']],
+  ['Sat','Full Body',['Back Squat','Seated Cable Row','Overhead Press','Reverse Lunge','Face Pull']],
+  ['Wed','Recovery',[]],['Fri','Recovery',[]],['Sun','Rest',[]]
+ ]}
+
 ];
 
-const DEFAULT={plans:{},history:[],trained:[],prs:{},goal:5,sets:{}};
-const S={day:(new Date().getDay()+6)%7,plans:{},history:[],trained:[],prs:{},goal:5,muscles:new Set(),sets:{}};
-const $=id=>document.getElementById(id);
-const saveLocal=()=>{localStorage.yaoPlans=JSON.stringify(S.plans);localStorage.yaoHistory=JSON.stringify(S.history);localStorage.yaoTrained=JSON.stringify(S.trained);localStorage.yaoPRs=JSON.stringify(S.prs);localStorage.yaoGoal=String(S.goal);localStorage.yaoSets=JSON.stringify(S.sets)};
-const loadLocal=()=>{try{S.plans=JSON.parse(localStorage.yaoPlans||'{}');S.history=JSON.parse(localStorage.yaoHistory||'[]');S.trained=JSON.parse(localStorage.yaoTrained||'[]');S.prs=JSON.parse(localStorage.yaoPRs||'{}');S.goal=Number(localStorage.yaoGoal||5);S.sets=JSON.parse(localStorage.yaoSets||'{}')}catch{Object.assign(S,DEFAULT)}};
-const USER_KEY='yao-fitness-user-id';
-function getUserId(){let id=localStorage.getItem(USER_KEY);if(!id){id=(crypto.randomUUID?crypto.randomUUID():('u_'+Date.now()+'_'+Math.random().toString(36).slice(2))).replace(/-/g,'_');localStorage.setItem(USER_KEY,id)}return id}
-const API_HEADERS={'X-YAO-User-ID':getUserId()};
-async function syncBackend(){try{await fetch('/api/state',{method:'PUT',headers:{...API_HEADERS,'Content-Type':'application/json'},body:JSON.stringify({plans:S.plans,history:S.history,trained:S.trained,prs:S.prs,goal:S.goal,sets:S.sets})})}catch(e){}}
-async function loadBackend(){try{const r=await fetch('/api/state',{headers:API_HEADERS});if(!r.ok)throw Error();const d=await r.json();if(d&&typeof d==='object'){S.plans=d.plans||{};S.history=d.history||[];S.trained=d.trained||[];S.prs=d.prs||{};S.goal=Number(d.goal||5);S.sets=d.sets||{};saveLocal();return true}}catch(e){}return false}
-function persist(){saveLocal();syncBackend()}
-function streak(){let n=0,d=new Date(),set=new Set(S.trained),today=d.toISOString().slice(0,10);if(!set.has(today))d.setDate(d.getDate()-1);while(set.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
-function stats(){const s=streak();$('statWorkouts').textContent=S.trained.length;$('statExercises').textContent=S.history.length;$('statStreak').textContent=s;$('statPR').textContent=Object.keys(S.prs).length;$('badgeStreak').textContent=s+' days';$('streakNum').textContent=s}
-function tab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+const DEFAULT={plans:{},history:[],trained:[],prs:{},goal:5,sets:{},goalProfile:null};
 
-function days(){$('days').innerHTML=DAYS.map((d,i)=>`<button class="${i===S.day?'active':''}" data-day="${i}">${d.slice(0,3).toUpperCase()}</button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.day=+b.dataset.day;renderWorkout()});$('dayName').textContent=DAYS[S.day];$('todayDay').textContent=DAYS[S.day].toUpperCase()}
-function muscles(){$('muscles').innerHTML=MUSCLES.map(m=>`<button class="${S.muscles.has(m)?'selected':''}" data-muscle="${m}">${m}</button>`).join('');document.querySelectorAll('[data-muscle]').forEach(b=>b.onclick=()=>{S.muscles.has(b.dataset.muscle)?S.muscles.delete(b.dataset.muscle):S.muscles.add(b.dataset.muscle);muscles()})}
-function getExercise(name){return EX.find(e=>e.name===name)}
-function card(e,add=false){return `<article class="exercise"><div class="exercise-top"><span class="level">${e.level}</span><span class="region">${e.region}</span></div><h3>${e.name}</h3><div class="tags"><span class="tag primary">TARGET: ${e.primary}</span>${e.secondary.map(x=>`<span class="tag">${x}</span>`).join('')}</div><p class="tip"><b>FORM:</b> ${e.tip}</p><p class="tip"><b>IF HARD:</b> ${e.alternative}</p><div class="exercise-actions"><button onclick="window.open('${e.video}','_blank','noopener,noreferrer')">▶ Form</button>${add?`<button class="primary" data-add="${e.name}">Add</button>`:''}</div></article>`}
-function recommend(){const targets=[...S.muscles];const list=EX.filter(e=>targets.some(m=>e.primary===m||e.secondary.includes(m)));$('recommend').innerHTML=targets.length?`<div class="card recommendation"><div class="head"><div><h3>Targeted Recommendations</h3><small>Showing only exercises that directly include your selected target muscle.</small></div><em>${targets.join(' + ')}</em></div><div class="grid" style="margin-top:12px">${list.map(e=>card(e,true)).join('')}</div></div>`:'<div class="card"><small>Select at least one target muscle.</small></div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const d=DAYS[S.day];S.plans[d]??=[];if(!S.plans[d].includes(b.dataset.add))S.plans[d].push(b.dataset.add);persist();myWorkout();showToast('Added to '+d+' ✓')})}
-function workoutRow(name,i){const e=getExercise(name),key=DAYS[S.day]+'|'+name,done=S.sets[key]||0;return `<div class="workout-row ${done?'completed':''}"><div class="row-main"><div class="row-title"><b>${i+1}. ${name}</b><span class="set-count">${done}/3 sets</span></div><small>${e?e.primary+' · '+e.region:'Custom'}</small><div class="row-actions"><button class="done-set" data-set="${key}">✓ Complete Set</button><button onclick="startTimer(90)">Rest 90s</button><button onclick="openExercise('${name.replace(/'/g,"\\'")}')">Details</button></div></div></div>`}
-function myWorkout(){const list=S.plans[DAYS[S.day]]||[];$('count').textContent=list.length+' EXERCISES';$('myWorkout').innerHTML=list.length?list.map(workoutRow).join(''):'<small>No exercises yet. Choose a muscle target above or load a program.</small>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.remove,1);persist();myWorkout()});document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>completeSet(b.dataset.set));$('todayWorkout').innerHTML=list.length?list.map(x=>`<div class="item"><b>${x}</b><button onclick="startTimer(90)">Rest</button></div>`).join(''):'<small>No custom workout selected.</small>'}
-function completeSet(key){S.sets[key]=(S.sets[key]||0)+1;if(S.sets[key]>=3){S.sets[key]=0;celebrate('SET COMPLETE!','3 sets logged for this exercise.');}else celebrate('SET COMPLETE!','Great rep. Keep the form clean.');const k=new Date().toISOString().slice(0,10);if(!S.trained.includes(k))S.trained.push(k);persist();stats();myWorkout()}
-function builtin(){$('builtinDays').innerHTML=DAYS.map(d=>`<div class="item"><div><b>${d}</b><small>${BUILTIN[d].join(' · ')}</small></div><em>${d==='Sunday'?'RECOVERY':'BEGINNER'}</em></div>`).join('')}
-function renderPrograms(){if(!$('programs'))return;$('programs').innerHTML=PROGRAMS.map((p,pi)=>`<article class="program-card"><div class="program-head"><div><span class="program-tag">${p.tag}</span><h3>${p.name}</h3></div><button class="primary" data-program="${pi}">Use Plan</button></div><p>${p.description}</p><div class="program-days">${p.days.map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span><small>${d[2].join(' · ')||'Recovery'}</small></div>`).join('')}</div></article>`).join('');document.querySelectorAll('[data-program]').forEach(b=>b.onclick=()=>{const p=PROGRAMS[+b.dataset.program];p.days.forEach((d,i)=>{if(d[0]==='Mon')S.plans.Monday=d[2];else if(d[0]==='Tue')S.plans.Tuesday=d[2];else if(d[0]==='Wed')S.plans.Wednesday=d[2];else if(d[0]==='Thu')S.plans.Thursday=d[2];else if(d[0]==='Fri')S.plans.Friday=d[2];else if(d[0]==='Sat')S.plans.Saturday=d[2];else if(d[0]==='Sun')S.plans.Sunday=d[2]});persist();renderWorkout();showToast(p.name+' loaded ✓');tab('workout')})}
-function renderWorkout(){days();muscles();myWorkout();builtin();renderPrograms()}
-function selectors(){$('filter').innerHTML='<option value="all">All Muscles</option>'+MUSCLES.map(m=>`<option>${m}</option>`).join('');$('logExercise').innerHTML=EX.map(e=>`<option>${e.name}</option>`).join('')}
-function library(){const f=$('filter').value,l=$('level').value,q=$('search').value.toLowerCase();$('library').innerHTML=EX.filter(e=>(f==='all'||e.primary===f||e.secondary.includes(f))&&(l==='all'||e.level===l)&&e.name.toLowerCase().includes(q)).map(e=>card(e)).join('')}
-function history(){ $('history').innerHTML=S.history.length?S.history.slice().reverse().map(h=>`<div class="item"><div><b>${h.exercise}</b><small>${h.date} · ${h.weight} kg × ${h.reps}</small></div><em>${h.e1rm} E1RM</em></div>`).join(''):'<small>No lifts logged yet.</small>'}
-function renderStreak(){const labels=['MON','TUE','WED','THU','FRI','SAT','SUN'],now=new Date(),mon=now.getDate()-((now.getDay()+6)%7);$('week').innerHTML=labels.map((x,i)=>{const d=new Date(now);d.setDate(mon+i);const k=d.toISOString().slice(0,10);return `<span class="dot ${S.trained.includes(k)?'done':''}">${x}</span>`}).join('');$('goal').innerHTML=DAYS.map((d,i)=>`<button class="${i<S.goal?'active':''}" data-goal="${i+1}">${d.slice(0,3)}</button>`).join('');document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;persist();renderStreak()})}
-function openExercise(name){const e=getExercise(name);if(!e)return;const modal=$('exerciseModal');$('exerciseModalBody').innerHTML=`<div class="modal-label">${e.level} · ${e.region}</div><h2>${e.name}</h2><p><b>Target:</b> ${e.primary}</p><p><b>Also works:</b> ${e.secondary.join(', ')||'—'}</p><p><b>Proper form:</b> ${e.tip}</p><p><b>Having a hard time?</b> Try <strong>${e.alternative}</strong> and use a lighter load or more assistance.</p><button class="primary" onclick="window.open('${e.video}','_blank','noopener,noreferrer')">▶ Watch form search</button>`;modal.classList.remove('hidden')}
-function celebrate(title,msg){$('celebrateTitle').textContent=title;$('celebrateMsg').textContent=msg;$('celebrate').classList.remove('hidden');document.body.classList.add('celebrating');setTimeout(()=>document.body.classList.remove('celebrating'),900)}
-function showToast(t){const x=$('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1800)}
+const GOAL_PLANS={
+ weightLoss:{
+  title:'Lose Weight',
+  subtitle:'Keep strength training while creating a sustainable calorie deficit.',
+  programName:'Weight Loss 4-Day Full Body',
+  days:[
+   ['Mon','Full Body',['Goblet Squat','Dumbbell Bench Press','Lat Pulldown','Romanian Deadlift','Pallof Press']],
+   ['Tue','Cardio / recovery',[]],
+   ['Wed','Full Body',['Leg Press','Push-Up','Seated Cable Row','Reverse Lunge','Cable Crunch']],
+   ['Thu','Cardio / recovery',[]],
+   ['Fri','Full Body',['Back Squat','Incline Dumbbell Press','Chest-Supported Row','Glute Bridge','Side Plank']],
+   ['Sat','Optional easy cardio',[]],
+   ['Sun','Rest',[]]
+  ],
+  diet:['Prioritize protein at each meal','Fill about half your plate with vegetables or fruit','Choose mostly minimally processed carbs and healthy fats','Drink water regularly and limit sugary drinks','Use portion control; avoid extreme crash diets']
+ },
+ buildMuscle:{
+  title:'Build Muscle',
+  subtitle:'Progressive resistance training with enough food and recovery to support growth.',
+  programName:'Muscle Building 5-Day Hypertrophy',
+  days:[
+   ['Mon','Chest + Triceps',['Barbell Bench Press','Incline Dumbbell Press','Cable Fly','Rope Triceps Pushdown','Overhead Cable Triceps Extension']],
+   ['Tue','Back + Biceps',['Pull-Up','Chest-Supported Row','Lat Pulldown','Barbell Curl','Hammer Curl']],
+   ['Wed','Legs',['Back Squat','Romanian Deadlift','Leg Press','Lying Leg Curl','Standing Calf Raise']],
+   ['Thu','Rest',[]],
+   ['Fri','Shoulders + Arms',['Overhead Press','Dumbbell Lateral Raise','Face Pull','Incline Dumbbell Curl','Rope Triceps Pushdown']],
+   ['Sat','Lower + Core',['Leg Extension','Glute Bridge','Reverse Lunge','Seated Calf Raise','Cable Crunch']],
+   ['Sun','Rest',[]]
+  ],
+  diet:['Include a protein-rich food at every meal','Eat enough total food to support training and recovery','Choose rice, oats, potatoes, fruit and other quality carbohydrate sources around training','Include healthy fats such as nuts, eggs, avocado or olive oil','Sleep and hydration matter as much as food quality']
+ },
+ generalFitness:{
+  title:'General Fitness',
+  subtitle:'A balanced plan for strength, movement, conditioning and consistency.',
+  programName:'Balanced 3-Day Full Body',
+  days:[
+   ['Mon','Full Body',['Goblet Squat','Dumbbell Bench Press','Seated Cable Row','Romanian Deadlift','Pallof Press']],
+   ['Wed','Full Body',['Leg Press','Push-Up','Lat Pulldown','Reverse Lunge','Cable Crunch']],
+   ['Fri','Full Body',['Back Squat','Incline Dumbbell Press','Chest-Supported Row','Glute Bridge','Face Pull']],
+   ['Tue','Optional cardio',[]],['Thu','Mobility / recovery',[]],['Sat','Optional activity',[]],['Sun','Rest',[]]
+  ],
+  diet:['Build meals around protein, vegetables or fruit, carbohydrates and healthy fats','Favor mostly minimally processed foods','Drink water throughout the day','Keep portions appropriate to your activity and goals','Enjoy treats in moderation rather than following restrictive rules']
+ }
+};
+
+
+const S={day:(new Date().getDay()+6)%7,plans:{},history:[],trained:[],prs:{},goal:5,muscles:new Set(),sets:{},goalProfile:null,user:null};
+const $=id=>document.getElementById(id);
+const DAY_MAP={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+const localKeys={plans:'yaoPlans',history:'yaoHistory',trained:'yaoTrained',prs:'yaoPRs',goal:'yaoGoal',sets:'yaoSets',goalProfile:'yaoGoalProfile'};
+function saveLocal(){try{localStorage.setItem(localKeys.plans,JSON.stringify(S.plans));localStorage.setItem(localKeys.history,JSON.stringify(S.history));localStorage.setItem(localKeys.trained,JSON.stringify(S.trained));localStorage.setItem(localKeys.prs,JSON.stringify(S.prs));localStorage.setItem(localKeys.goal,String(S.goal));localStorage.setItem(localKeys.sets,JSON.stringify(S.sets));localStorage.setItem(localKeys.goalProfile,JSON.stringify(S.goalProfile));}catch(e){console.warn('Local storage unavailable',e)}}
+function loadLocal(){try{S.plans=JSON.parse(localStorage.getItem(localKeys.plans)||'{}');S.history=JSON.parse(localStorage.getItem(localKeys.history)||'[]');S.trained=JSON.parse(localStorage.getItem(localKeys.trained)||'[]');S.prs=JSON.parse(localStorage.getItem(localKeys.prs)||'{}');S.goal=Number(localStorage.getItem(localKeys.goal)||5);S.sets=JSON.parse(localStorage.getItem(localKeys.sets)||'{}');S.goalProfile=JSON.parse(localStorage.getItem(localKeys.goalProfile)||'null');}catch(e){console.warn('Could not load local data',e)}}
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})},...options});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||`Request failed (${r.status})`);return data}
+async function loadAuth(){try{const d=await api('/api/auth/me');S.user=d.user||null;renderAccount();return d}catch(e){console.warn(e);return null}}
+async function syncBackend(){try{await api('/api/state',{method:'PUT',body:JSON.stringify({plans:S.plans,history:S.history,trained:S.trained,prs:S.prs,goal:S.goal,sets:S.sets,goalProfile:S.goalProfile})})}catch(e){console.warn('Could not save to database',e);showToast('Saved locally; database sync failed')}}
+async function loadBackend(){try{const d=await api('/api/state');if(d&&typeof d==='object'){S.plans=d.plans||{};S.history=d.history||[];S.trained=d.trained||[];S.prs=d.prs||{};S.goal=Number(d.goal||5);S.sets=d.sets||{};S.goalProfile=d.goalProfile||null;saveLocal();return true}}catch(e){console.warn('Database unavailable; using local data',e)}return false}
+function persist(){saveLocal();syncBackend()}
+function todayKey(){return new Date().toLocaleDateString('en-CA')}
+function streak(){let n=0,d=new Date(),set=new Set(S.trained);if(!set.has(todayKey()))d.setDate(d.getDate()-1);while(set.has(d.toLocaleDateString('en-CA'))){n++;d.setDate(d.getDate()-1)}return n}
+function stats(){const s=streak();$('statWorkouts').textContent=S.trained.length;$('statExercises').textContent=S.history.length;$('statStreak').textContent=s;$('statPR').textContent=Object.keys(S.prs).length;$('badgeStreak').textContent=`${s} days`;$('streakNum').textContent=s}
+function tab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'})}
+function renderAccount(){const name=S.user?.name||'Guest';$('accountName').textContent=name;$('accountSub').textContent=S.user?S.user.email:'Create an account to sync your progress across devices';$('loginBtn').classList.toggle('hidden',!!S.user);$('registerBtn').classList.toggle('hidden',!!S.user);$('logoutBtn').classList.toggle('hidden',!S.user)}
+function openAuth(mode='login'){document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x.dataset.authMode===mode));$('registerFields').classList.toggle('hidden',mode!=='register');$('authTitle').textContent=mode==='register'?'Create your account':'Welcome back';$('authSubmit').textContent=mode==='register'?'Create Account':'Log In';$('authError').textContent='';$('authModal').classList.remove('hidden');$('authEmail').focus()}
+function closeAuth(){$('authModal').classList.add('hidden')}
+async function submitAuth(e){e.preventDefault();const mode=$('authModal').dataset.mode||'login';const payload={email:$('authEmail').value.trim(),password:$('authPassword').value};if(mode==='register')payload.name=$('authName').value.trim();$('authSubmit').disabled=true;$('authError').textContent='';try{const localSnapshot={plans:structuredClone(S.plans),history:structuredClone(S.history),trained:structuredClone(S.trained),prs:structuredClone(S.prs),goal:S.goal,sets:structuredClone(S.sets),goalProfile:S.goalProfile};const d=await api(`/api/auth/${mode}`,{method:'POST',body:JSON.stringify(payload)});S.user=d.user;if(mode==='register'){await api('/api/state',{method:'PUT',body:JSON.stringify(localSnapshot)})}else{await loadBackend()}closeAuth();renderAll();showToast(mode==='register'?'Account created successfully ✓':'Logged in successfully ✓')}catch(err){$('authError').textContent=err.message}finally{$('authSubmit').disabled=false}}
+async function logout(){try{await api('/api/auth/logout',{method:'POST'});S.user=null;localStorage.removeItem(localKeys.plans);localStorage.removeItem(localKeys.history);localStorage.removeItem(localKeys.trained);localStorage.removeItem(localKeys.prs);localStorage.removeItem(localKeys.goal);localStorage.removeItem(localKeys.sets);localStorage.removeItem(localKeys.goalProfile);Object.assign(S,{plans:{},history:[],trained:[],prs:{},goal:5,sets:{},goalProfile:null});renderAll();showToast('Logged out')}catch(e){showToast(e.message)}}
+function videoUrl(name){return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} proper form exercise`)}`}
+function escapeHtml(value){return String(value).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function days(){const root=$('days');root.innerHTML=DAYS.map((d,i)=>`<button type="button" class="${i===S.day?'active':''}" data-day="${i}">${d.slice(0,3).toUpperCase()}</button>`).join('');root.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.day=Number(b.dataset.day);renderWorkout()});$('dayName').textContent=DAYS[S.day];$('todayDay').textContent=DAYS[S.day].toUpperCase()}
+function muscles(){const root=$('muscles');root.innerHTML=MUSCLES.map(m=>`<button type="button" class="${S.muscles.has(m)?'selected':''}" data-muscle="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join('');root.querySelectorAll('[data-muscle]').forEach(b=>b.onclick=()=>{const m=b.dataset.muscle;S.muscles.has(m)?S.muscles.delete(m):S.muscles.add(m);muscles();recommend()})}
+function getExercise(name){return EX.find(e=>e[0]===name)}
+function exerciseCard(e,add=false){const [name,primary,secondary,level,tip,alternative]=e;return `<article class="exercise"><div class="exercise-top"><span class="level">${level}</span><span class="region">${primary}</span></div><h3>${escapeHtml(name)}</h3><div class="tags"><span class="tag primary">TARGET: ${escapeHtml(primary)}</span>${secondary.map(x=>`<span class="tag">${escapeHtml(x)}</span>`).join('')}</div><p class="tip"><b>FORM:</b> ${escapeHtml(tip)}</p><p class="tip"><b>IF HARD:</b> ${escapeHtml(alternative)}</p><div class="exercise-actions"><button type="button" data-video="${escapeHtml(name)}">▶ Form</button>${add?`<button type="button" class="primary" data-add="${escapeHtml(name)}">Add</button>`:''}</div></article>`}
+function bindVideos(root=document){root.querySelectorAll('[data-video]').forEach(b=>b.onclick=()=>window.open(videoUrl(b.dataset.video),'_blank','noopener,noreferrer'))}
+function recommend(){const targets=[...S.muscles];let list=[];if(targets.includes('Biceps')){const exact=['Biceps','Biceps Long Head','Biceps Short Head','Brachialis'];list=EX.filter(e=>exact.includes(e[1]))}else{list=EX.filter(e=>targets.includes(e[1]))}$('recommend').innerHTML=targets.length?`<div class="card recommendation"><div class="head"><div><h3>Targeted Recommendations</h3><small>Only direct primary-target exercises are shown.</small></div><em>${targets.map(escapeHtml).join(' + ')}</em></div><div class="grid" style="margin-top:12px">${list.map(e=>exerciseCard(e,true)).join('')}</div></div>`:'<div class="card"><small>Select at least one target muscle.</small></div>';bindVideos($('recommend'));$('recommend').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const d=DAYS[S.day];S.plans[d]??=[];if(!S.plans[d].includes(b.dataset.add))S.plans[d].push(b.dataset.add);persist();myWorkout();showToast(`Added to ${d} ✓`)})}
+function workoutRow(name,i){const e=getExercise(name),key=`${DAYS[S.day]}|${name}`,done=S.sets[key]||0;return `<div class="workout-row ${done?'completed':''}"><div class="row-main"><div class="row-title"><b>${i+1}. ${escapeHtml(name)}</b><span class="set-count">${done}/3 sets</span></div><small>${e?escapeHtml(e[1]):'Custom'}</small><div class="row-actions"><button type="button" class="done-set" data-set="${escapeHtml(key)}">✓ Complete Set</button><button type="button" data-rest>Rest 90s</button><button type="button" data-details="${escapeHtml(name)}">Details</button><button type="button" data-remove="${i}">Remove</button></div></div></div>`}
+function myWorkout(){const list=S.plans[DAYS[S.day]]||[];$('count').textContent=`${list.length} EXERCISES`;$('myWorkout').innerHTML=list.length?list.map(workoutRow).join(''):'<small>No exercises yet. Choose a target muscle or load a program.</small>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{list.splice(Number(b.dataset.remove),1);persist();myWorkout()});document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>completeSet(b.dataset.set));document.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>startTimer(90));document.querySelectorAll('[data-details]').forEach(b=>b.onclick=()=>openExercise(b.dataset.details));const today=S.plans[DAYS[S.day]]||[];$('todayWorkout').innerHTML=today.length?today.map(x=>`<div class="item"><b>${escapeHtml(x)}</b><button type="button" data-rest>Rest</button></div>`).join(''):'<small>No workout selected for this day.</small>';$('todayWorkout').querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>startTimer(90))}
+function completeSet(key){S.sets[key]=(S.sets[key]||0)+1;if(S.sets[key]>=3){S.sets[key]=0;celebrate('SET COMPLETE!','Three sets logged for this exercise.')}else celebrate('SET COMPLETE!','Great work. Keep the form clean.');const k=todayKey();if(!S.trained.includes(k))S.trained.push(k);persist();stats();myWorkout()}
+function applyPlan(daysData,title){DAYS.forEach(d=>S.plans[d]=[]);daysData.forEach(d=>{const day=DAY_MAP[d[0]];if(day)S.plans[day]=[...(d[2]||[])]});persist();renderWorkout();stats();tab('dashboard');showToast(`${title} loaded to your dashboard ✓`)}
+function applyBuiltInPlan(){applyPlan(DAYS.map(d=>[Object.keys(DAY_MAP).find(k=>DAY_MAP[k]===d),d,BUILTIN[d][0]==='Recovery / Mobility'?[]:BUILTIN[d]]),'Beginner Program')}
+function renderBuiltin(){const root=$('builtinDays');root.innerHTML=`<div class="program-action"><div><h3>Beginner Program</h3><small>Press the button to save this program and show today's workout on your dashboard.</small></div><button type="button" class="primary" id="useBuiltin">Use Beginner Program</button></div>`+DAYS.map(d=>`<div class="item"><div><b>${d}</b><small>${BUILTIN[d].join(' · ')||'Recovery / Mobility'}</small></div><em>${d==='Sunday'?'RECOVERY':'BEGINNER'}</em></div>`).join('');$('useBuiltin').onclick=applyBuiltInPlan}
+function applyProgram(p){applyPlan(p.days,p.name)}
+function renderPrograms(){const root=$('programs');if(!root)return;root.innerHTML=PROGRAMS.map((p,i)=>`<article class="program-card"><div class="program-head"><div><span class="program-tag">${escapeHtml(p.tag)}</span><h3>${escapeHtml(p.name)}</h3></div><button type="button" class="primary" data-program="${i}">Use Plan</button></div><p>${escapeHtml(p.description)}</p><div class="program-days">${p.days.map(d=>`<div><b>${d[0]}</b><span>${escapeHtml(d[1])}</span><small>${d[2].length?d[2].map(escapeHtml).join(' · '):'Recovery'}</small></div>`).join('')}</div></article>`).join('');root.querySelectorAll('[data-program]').forEach(b=>b.onclick=()=>applyProgram(PROGRAMS[Number(b.dataset.program)]))}
+function applyGoalPlan(key){const g=GOAL_PLANS[key];if(!g)return;applyPlan(g.days,g.programName);S.goalProfile=key;persist();renderGoalSurvey();showToast(`${g.title} plan selected with diet guide ✓`)}
+function renderGoalSurvey(){const root=$('goalSurvey');if(!root)return;const current=S.goalProfile;const choices=Object.entries(GOAL_PLANS).map(([key,g])=>`<button type="button" class="goal-choice ${current===key?'selected':''}" data-goal-profile="${key}"><strong>${escapeHtml(g.title)}</strong><span>${escapeHtml(g.subtitle)}</span></button>`).join('');let result='<small>Choose a goal to load a matching workout and diet guide.</small>';if(current&&GOAL_PLANS[current]){const g=GOAL_PLANS[current];result=`<div class="goal-result"><div><span class="program-tag">YOUR RECOMMENDATION</span><h3>${escapeHtml(g.programName)}</h3><p>${escapeHtml(g.subtitle)}</p></div><div class="diet-box"><h4>Simple Diet Guide</h4><ul>${g.diet.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></div></div>`}root.innerHTML=`<div class="goal-grid">${choices}</div>${result}`;root.querySelectorAll('[data-goal-profile]').forEach(b=>b.onclick=()=>applyGoalPlan(b.dataset.goalProfile))}
+function renderWorkout(){days();muscles();myWorkout();renderBuiltin();renderPrograms();renderGoalSurvey()}
+function selectors(){$('filter').innerHTML='<option value="all">All Muscles</option>'+MUSCLES.map(m=>`<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');$('logExercise').innerHTML=EX.map(e=>`<option value="${escapeHtml(e[0])}">${escapeHtml(e[0])}</option>`).join('')}
+function library(){const f=$('filter').value,l=$('level').value,q=$('search').value.toLowerCase();$('library').innerHTML=EX.filter(e=>(f==='all'||e[1]===f||e[2].includes(f))&&(l==='all'||e[3]===l)&&e[0].toLowerCase().includes(q)).map(e=>exerciseCard(e)).join('');bindVideos($('library'))}
+function history(){ $('history').innerHTML=S.history.length?S.history.slice().reverse().map(h=>`<div class="item"><div><b>${escapeHtml(h.exercise)}</b><small>${escapeHtml(h.date)} · ${h.weight} kg × ${h.reps}</small></div><em>${h.e1rm} E1RM</em></div>`).join(''):'<small>No lifts logged yet.</small>'}
+function renderStreak(){const labels=['MON','TUE','WED','THU','FRI','SAT','SUN'],now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));$('week').innerHTML=labels.map((x,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const k=d.toLocaleDateString('en-CA');return `<span class="dot ${S.trained.includes(k)?'done':''}">${x}</span>`}).join('');$('goal').innerHTML=DAYS.map((d,i)=>`<button type="button" class="${i<S.goal?'active':''}" data-goal="${i+1}">${d.slice(0,3)}</button>`).join('');$('goal').querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=Number(b.dataset.goal);persist();renderStreak()})}
+function openExercise(name){const e=getExercise(name);if(!e)return;const [n,primary,secondary,level,tip,alternative]=e;$('exerciseModalBody').innerHTML=`<div class="modal-label">${escapeHtml(level)} · ${escapeHtml(primary)}</div><h2>${escapeHtml(n)}</h2><p><b>Target:</b> ${escapeHtml(primary)}</p><p><b>Also works:</b> ${secondary.map(escapeHtml).join(', ')||'—'}</p><p><b>Proper form:</b> ${escapeHtml(tip)}</p><p><b>Alternative:</b> ${escapeHtml(alternative)}</p><button type="button" class="primary" id="modalVideo">▶ Watch form search</button>`;$('modalVideo').onclick=()=>window.open(videoUrl(n),'_blank','noopener,noreferrer');$('exerciseModal').classList.remove('hidden')}
+function celebrate(title,msg){$('celebrateTitle').textContent=title;$('celebrateMsg').textContent=msg;$('celebrate').classList.remove('hidden');setTimeout(()=>$('celebrate').classList.add('hidden'),2500)}
+function showToast(t){const x=$('toast');x.textContent=t;x.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>x.classList.remove('show'),2200)}
+function renderAll(){renderAccount();renderWorkout();selectors();library();history();renderStreak();stats()}
 $('find').onclick=recommend;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('custom').classList.toggle('hidden',b.dataset.mode!=='custom');$('builtin').classList.toggle('hidden',b.dataset.mode!=='builtin')});
 $('filter').onchange=library;$('level').onchange=library;$('search').oninput=library;
-$('mark').onclick=()=>{const k=new Date().toISOString().slice(0,10);if(!S.trained.includes(k))S.trained.push(k);persist();stats();renderStreak();celebrate('WORKOUT LOGGED!','Your streak is alive.');};
-$('saveLift').onclick=()=>{const exercise=$('logExercise').value,weight=+$('weight').value,reps=+$('reps').value;if(!weight||!reps)return alert('Enter weight and reps first.');const e1rm=Math.round(weight*(1+reps/30)*10)/10,old=S.prs[exercise]||0;S.history.push({exercise,weight,reps,e1rm,date:new Date().toISOString().slice(0,10)});if(e1rm>old){S.prs[exercise]=e1rm;$('prText').textContent=`New estimated PR on ${exercise}: ${e1rm} kg.`;$('pr').classList.remove('hidden');celebrate('NEW PR!','You just beat your estimated 1RM.');}else celebrate('LIFT SAVED!','Progress is built one session at a time.');const k=new Date().toISOString().slice(0,10);if(!S.trained.includes(k))S.trained.push(k);persist();stats();history();renderStreak();$('weight').value='';$('reps').value=''};
-$('close').onclick=()=>$('pr').classList.add('hidden');
-$('closeExercise').onclick=()=>$('exerciseModal').classList.add('hidden');
-$('closeCelebrate').onclick=()=>$('celebrate').classList.add('hidden');
-let interval=null,seconds=90;function updateTimer(){$('timerValue').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}function startTimer(n=90){clearInterval(interval);seconds=n;updateTimer();$('timer').classList.add('running');interval=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(interval);$('timer').classList.remove('running');celebrate('REST COMPLETE','Ready for your next quality set.');document.title='REST DONE — YAO FITNESS';setTimeout(()=>document.title='YAO FITNESS',2000)}},1000)}window.startTimer=startTimer;window.openExercise=openExercise;document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>startTimer(+b.dataset.timer));$('stop').onclick=()=>{clearInterval(interval);$('timer').classList.remove('running');seconds=90;updateTimer()};
+$('mark').onclick=()=>{const k=todayKey();if(!S.trained.includes(k))S.trained.push(k);persist();stats();renderStreak();celebrate('WORKOUT LOGGED!','Your streak is alive.')};
+$('liftForm').onsubmit=(event)=>{event.preventDefault();const exercise=$('logExercise').value,weight=Number($('weight').value),reps=Number($('reps').value);if(!(weight>0)||!(reps>0))return showToast('Enter a valid weight and reps first.');const e1rm=Math.round(weight*(1+reps/30)*10)/10,old=S.prs[exercise]||0;S.history.push({exercise,weight,reps,e1rm,date:todayKey()});if(e1rm>old){S.prs[exercise]=e1rm;$('prText').textContent=`New estimated PR on ${exercise}: ${e1rm} kg.`;$('pr').classList.remove('hidden');celebrate('NEW PR!','You just beat your estimated 1RM.')}else celebrate('LIFT SAVED!','Progress is built one session at a time.');const k=todayKey();if(!S.trained.includes(k))S.trained.push(k);persist();stats();history();renderStreak();$('weight').value='';$('reps').value=''};
+$('close').onclick=()=>$('pr').classList.add('hidden');$('closeExercise').onclick=()=>$('exerciseModal').classList.add('hidden');$('closeCelebrate').onclick=()=>$('celebrate').classList.add('hidden');
+let interval=null,seconds=90;function updateTimer(){$('timerValue').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`}function startTimer(n=90){clearInterval(interval);seconds=n;updateTimer();$('timer').classList.add('running');interval=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(interval);$('timer').classList.remove('running');celebrate('REST COMPLETE','Ready for your next quality set.')}},1000)}window.startTimer=startTimer;document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>startTimer(Number(b.dataset.timer)));$('stop').onclick=()=>{clearInterval(interval);$('timer').classList.remove('running');seconds=90;updateTimer()};
+$('loginBtn').onclick=()=>{openAuth('login');$('authModal').dataset.mode='login'};$('registerBtn').onclick=()=>{openAuth('register');$('authModal').dataset.mode='register'};$('logoutBtn').onclick=logout;$('authForm').onsubmit=submitAuth;$('closeAuth').onclick=closeAuth;document.querySelectorAll('[data-auth-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.authMode;$('authModal').dataset.mode=mode;openAuth(mode)});$('authModal').addEventListener('click',e=>{if(e.target.id==='authModal')closeAuth()});
 $('dailyQuote').textContent=['You don’t need motivation. You need consistency.','One clean rep at a time.','Your next PR is built in ordinary sessions.','Train smart. Recover hard.'][new Date().getDate()%4];
-(async()=>{loadLocal();await loadBackend();renderWorkout();selectors();library();history();renderStreak();stats();setTimeout(()=>$('loader').classList.add('hide'),800);fetch('/api/health').catch(()=>{})})();
+(async()=>{loadLocal();await loadAuth();await loadBackend();renderAll();setTimeout(()=>$('loader').classList.add('hide'),500);try{await api('/api/health')}catch(e){console.warn(e)}})();
